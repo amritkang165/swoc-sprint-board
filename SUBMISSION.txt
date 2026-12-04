@@ -1,0 +1,15 @@
+Project: SWoC Sprint Board
+
+I built a small deadline tracker for open-source contributors and study groups. Tasks and deadlines often get lost across Discord messages, notes, and issue links. Sprint Board puts them in one place.
+
+You can add tasks, group them by project, move them between To do, In progress, and Completed, and filter for upcoming or overdue work. The board saves in your browser. You can export a JSON file to back it up or share it with a study group, then import tasks without replacing existing ones.
+
+I used Codex to turn the idea into a working app: plan the smallest useful version, build the interface and task logic, and test editing, persistence, imports, drag and drop, and mobile layouts.
+
+GitHub: https://github.com/amritkang165/swoc-sprint-board
+
+How to try it: clone the repository, run npm start, and open http://localhost:4173. Node.js 20 or newer is required. There is no account or API key to configure.
+
+Screenshot to attach: a real screenshot of the Codex conversation/build session showing this project being created. Crop passwords, API keys, private tabs, and other private information. The screenshots in docs/ show the app itself and are additional project previews.
+
+This project is independently built for the SWoC community challenge. It is not an official SWoC product.

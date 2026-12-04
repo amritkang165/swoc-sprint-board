@@ -1,0 +1,46 @@
+import { test, expect } from '@playwright/test';
+test('task lifecycle, persistence, filters, keyboard editing and undo', async ({ page }) => {
+  const errors=[]; page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('/'); await expect(page.locator('.task-card')).toHaveCount(6);
+  await page.getByRole('button',{name:'Start fresh',exact:true}).click();
+  await page.locator('#confirm-action').click(); await expect(page.locator('.task-card')).toHaveCount(0);
+  await page.locator('#add-task').click();
+  await page.getByLabel('What’s your next step?').fill('Ship my small project');
+  await page.getByLabel('Project',{exact:true}).fill('My sprint');
+  await page.getByLabel('Notes (optional)').fill('<img src=x onerror=alert(1)>');
+  await page.getByRole('button',{name:'Save task'}).click();
+  await expect(page.locator('.task-card')).toHaveCount(1); await expect(page.locator('.card-notes')).toHaveText('<img src=x onerror=alert(1)>');
+  await expect(page.locator('.card-notes img')).toHaveCount(0);
+  await page.reload(); await expect(page.locator('.task-title')).toHaveText('Ship my small project');
+  await page.getByRole('button',{name:'Edit Ship my small project',exact:true}).click();
+  await page.getByRole('combobox',{name:'Status',exact:true}).selectOption('doing');
+  await page.getByRole('button',{name:'Save task'}).click();
+  await expect(page.locator('[data-status="doing"] .task-card')).toHaveCount(1);
+  await page.getByRole('button',{name:'Complete Ship my small project',exact:true}).click();
+  await expect(page.locator('#stat-done')).toHaveText('1');
+  await page.locator('#search').fill('missing'); await expect(page.locator('.task-card')).toHaveCount(0);
+  await page.locator('#clear-filters').click(); await expect(page.locator('.task-card')).toHaveCount(1);
+  await page.getByRole('button',{name:'Delete Ship my small project',exact:true}).click();
+  await expect(page.locator('.task-card')).toHaveCount(0); await page.locator('#undo').click(); await expect(page.locator('.task-card')).toHaveCount(1);
+  await expect(page.locator('#demo-notice')).toBeHidden(); expect(errors).toEqual([]);
+});
+test('invalid import leaves board intact; a valid export restores in a new browser context', async ({page,browser}) => {
+  await page.goto('/');
+  await page.locator('#import-file').setInputFiles({name:'unsafe.json',mimeType:'application/json',buffer:Buffer.from('{"version":1,"tasks":[{}]}')});
+  await expect(page.locator('#toast')).toContainText('Invalid'); await expect(page.locator('.task-card')).toHaveCount(6);
+  const downloadPromise=page.waitForEvent('download'); await page.locator('#export').click(); const download=await downloadPromise;
+  const path=await download.path(); const context=await browser.newContext(); const other=await context.newPage();
+  await other.goto('/'); await other.getByRole('button',{name:'Start fresh',exact:true}).click(); await other.locator('#confirm-action').click();
+  await other.locator('#import-file').setInputFiles(path); await other.locator('#confirm-action').click(); await expect(other.locator('.task-card')).toHaveCount(6);
+  await other.locator('#import-file').setInputFiles(path); await other.locator('#confirm-action').click(); await expect(other.locator('.task-card')).toHaveCount(6);
+  await context.close();
+});
+test('drag a card to a new status; mobile layout fits and editor works', async ({page}) => {
+  await page.goto('/'); const card=page.locator('[data-status="todo"] .task-card').first(); const title=await card.locator('h3').textContent();
+  await card.dragTo(page.locator('[data-status="doing"] .column-header'));
+  await expect(page.locator('[data-status="doing"] .task-title').filter({hasText:title})).toHaveCount(1);
+  await page.setViewportSize({width:390,height:844}); await page.reload();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.locator('#add-task').click(); await expect(page.locator('#task-dialog')).toBeVisible();
+  await page.keyboard.press('Escape'); await expect(page.locator('#task-dialog')).toBeHidden();
+});
