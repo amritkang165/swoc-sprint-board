@@ -8,7 +8,9 @@ I used Codex to turn the idea into a working app: plan the smallest useful versi
 
 GitHub: https://github.com/amritkang165/swoc-sprint-board
 
-How to try it: clone the repository, run npm start, and open http://localhost:4173. Node.js 20 or newer is required. There is no account or API key to configure.
+Live project: https://swoc-sprint-board-amrit.aistudio-2220.chatgpt.site
+
+How to try it: open the live project. There is no account or API key to configure. You can also clone the repository, run npm start, and open http://localhost:4173 (Node.js 20 or newer).
 
 Screenshot to attach: a real screenshot of the Codex conversation/build session showing this project being created. Crop passwords, API keys, private tabs, and other private information. The screenshots in docs/ show the app itself and are additional project previews.
 

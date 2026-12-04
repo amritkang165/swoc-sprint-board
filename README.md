@@ -6,6 +6,8 @@ Contributors and study groups often scatter tasks across chat messages, issue li
 
 ## Try it
 
+**[Open the public app](https://swoc-sprint-board-amrit.aistudio-2220.chatgpt.site)** — no account required.
+
 Requires Node.js 20 or newer. No dependencies are needed to run the app.
 
 ```sh
