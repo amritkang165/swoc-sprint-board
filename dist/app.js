@@ -2,7 +2,7 @@ import { dateKey, offsetDate, normalizeTask, parseBoard, mergeTasks, matchesView
 const $ = s => document.querySelector(s);
 const KEY = 'swoc-sprint-board.v1';
 const labels = { all: 'All tasks', today: 'Due today', week: 'Next 7 days', overdue: 'Overdue', done: 'Completed', doing: 'In progress' };
-const colors = [['#edf0e9','#7f9272'],['#f0edfa','#9680b5'],['#eaf1fa','#7f9ab7'],['#faf1e7','#b79a75'],['#f8eefa','#ad86ae']];
+const colors = [['#f0edff','#7055b5'],['#e9f4ff','#3974a5'],['#fff0e6','#a56536'],['#e9f5ef','#3c8065'],['#faebf3','#a4527f']];
 let tasks = [], demo = false, view = 'all', project = '', statusFilter = '', editing = null, dragged = null, toastTimer, undoAction;
 let storageBlocked = false;
 try {
@@ -54,7 +54,7 @@ function render() {
   $('#project-options').innerHTML = allProjects.map(p => `<option value="${escape(p)}"></option>`).join('');
   document.querySelectorAll('[data-view]').forEach(b => { const active = !project && view === b.dataset.view && !statusFilter; b.classList.toggle('active',active); if(active) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   $('#breadcrumb').textContent = project || (statusFilter ? 'In progress' : labels[view]);
-  $('#board-title').textContent = project || (view === 'all' && !statusFilter ? 'Your sprint' : labels[statusFilter || view]);
+  $('#board-title').textContent = project || (view === 'all' && !statusFilter ? 'Sprint board' : labels[statusFilter || view]);
   $('#demo-notice').hidden = !demo;
   const search = $('#search').value.trim().toLocaleLowerCase(), priority = $('#priority-filter').value;
   let visible = tasks.filter(t => matchesView(t, view) && (!project || t.project === project) && (!statusFilter || t.status === statusFilter) && (priority === 'all' || t.priority === priority) && (!search || `${t.title} ${t.project} ${t.notes}`.toLocaleLowerCase().includes(search)));
@@ -62,7 +62,7 @@ function render() {
   visible.sort((a,b) => sort === 'priority' ? ranks[a.priority] - ranks[b.priority] || (a.due || '9999').localeCompare(b.due || '9999') : sort === 'title' ? a.title.localeCompare(b.title) : (a.due || '9999').localeCompare(b.due || '9999') || ranks[a.priority] - ranks[b.priority]);
   const filtered = !!(search || project || view !== 'all' || statusFilter || priority !== 'all');
   $('#active-filter').hidden = !filtered; $('#active-filter span').textContent = `${visible.length} of ${tasks.length} tasks shown`;
-  $('#board-subtitle').textContent = filtered ? 'A little less noise. A little more focus.' : 'Make room for your next small win.';
+  $('#board-subtitle').textContent = filtered ? 'Showing tasks that match your filters.' : 'Your projects, priorities, and next steps.';
   $('#board').innerHTML = [['todo','To do'],['doing','In progress'],['done','Completed']].map(([status, label]) => {
     const items = visible.filter(t => t.status === status);
     return `<section class="column" data-status="${status}" aria-label="${label}"><div class="column-header"><span class="status-dot"></span>${label}<span class="column-count">${items.length}</span><button data-add="${status}" aria-label="Add task to ${label}">+</button></div><div class="cards">${items.map(t => card(t,allProjects)).join('') || `<div class="empty-column"><span>${status === 'done' ? '✓' : '✳'}</span>${filtered ? 'No matching tasks here.' : status === 'done' ? 'Your small wins will live here.' : 'A little space for what’s next.'}</div>`}</div><button class="column-add" data-add="${status}">${icon('plus')} Add task</button></section>`;
